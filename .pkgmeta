@@ -1,4 +1,4 @@
-package-as: XpRepBar
+package-as: NiceXpRepBar
 manual-changelog: CHANGELOG.txt
 
 ignore:

@@ -1,4 +1,4 @@
--- XP & Rep Bar
+-- Nice XP & Rep Bar
 --
 -- An experience bar that also shows rested XP and the XP waiting in your
 -- quest log, with played time, session time, XP per hour and the time left
@@ -13,7 +13,7 @@
 -- bar container holding reputation, the same way Bye Bye XPBar hides the one
 -- holding XP.
 
-local Addon = LibStub("AceAddon-3.0"):NewAddon("XpRepBar", "AceEvent-3.0")
+local Addon = LibStub("AceAddon-3.0"):NewAddon("NiceXpRepBar", "AceEvent-3.0")
 local AceConfig = LibStub("AceConfig-3.0")
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 
@@ -362,7 +362,7 @@ end
 -- Frames
 ---------------------------------------------------------------------------
 
-local root = CreateFrame("Frame", "XpRepBarFrame", UIParent)
+local root = CreateFrame("Frame", "NiceXpRepBarFrame", UIParent)
 root:SetMovable(true)
 root:SetClampedToScreen(true)
 root:RegisterForDrag("LeftButton")
@@ -764,7 +764,7 @@ end
 
 local options = {
     type = "group",
-    name = "XP & Rep Bar",
+    name = "Nice XP & Rep Bar",
     childGroups = "tab",
     args = {
         general = {
@@ -902,12 +902,12 @@ local options = {
 }
 
 local function OpenOptions()
-    AceConfigDialog:Open("XpRepBar")
+    AceConfigDialog:Open("NiceXpRepBar")
 end
 
-SLASH_XPREPBAR1 = "/xprep"
-SLASH_XPREPBAR2 = "/xrb"
-SlashCmdList.XPREPBAR = OpenOptions
+SLASH_NICEXPREPBAR1 = "/nicexp"
+SLASH_NICEXPREPBAR2 = "/nicebar"
+SlashCmdList.NICEXPREPBAR = OpenOptions
 
 ---------------------------------------------------------------------------
 -- Mouse
@@ -931,7 +931,7 @@ end)
 ---------------------------------------------------------------------------
 
 function Addon:OnInitialize()
-    self.db = LibStub("AceDB-3.0"):New("XpRepBarDB", defaults, true)
+    self.db = LibStub("AceDB-3.0"):New("NiceXpRepBarDB", defaults, true)
     db = self.db.profile
     session = self.db.char.session
     if not session.start then StartSession() end -- set again at login
@@ -946,9 +946,9 @@ function Addon:OnInitialize()
     self.db.RegisterCallback(self, "OnProfileCopied", Reload)
     self.db.RegisterCallback(self, "OnProfileReset", Reload)
 
-    AceConfig:RegisterOptionsTable("XpRepBar", options)
-    AceConfigDialog:AddToBlizOptions("XpRepBar", "XP & Rep Bar")
-    AceConfigDialog:SetDefaultSize("XpRepBar", 640, 600)
+    AceConfig:RegisterOptionsTable("NiceXpRepBar", options)
+    AceConfigDialog:AddToBlizOptions("NiceXpRepBar", "Nice XP & Rep Bar")
+    AceConfigDialog:SetDefaultSize("NiceXpRepBar", 640, 600)
 
     blizzardRepHiddenAtLoad = db.hideBlizzardRep
     HideBlizzardRepBar()

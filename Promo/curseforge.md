@@ -4,7 +4,7 @@ The XP bar shows your rested XP and the XP from quests you can turn in. Around i
 
 The idea comes from the Experience Bar WeakAura by Luxthos and Daemoos (wago.io/LuxthosExperienceBar). WeakAuras don't work on Forever, so I rebuilt it as an addon from scratch and added the reputation bar and more settings.
 
-If you use Auto Rep Bar, the reputation bar follows it when it switches. Blizzard's own reputation bar is hidden while this one shows it. To hide Blizzard's XP bar, use Bye Bye XPBar.
+Blizzard's own XP and reputation bars are hidden while this addon shows them, so you don't need another addon for that. If you use Auto Rep Bar, the reputation bar follows it when it switches.
 
 ### Settings
 

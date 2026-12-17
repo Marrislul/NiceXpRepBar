@@ -1,3 +1,4 @@
-0.0.1
+0.0.2
 
-- First version: experience bar with rested, completed and unfinished quest XP, played time, session time, XP per hour and time to level, plus a bar for your watched reputation.
+NEW
+- Blizzard's XP bar is hidden while this addon shows its XP bar, so you don't need Bye Bye XPBar or another addon for that. You can turn it off in the General tab ("Hide Blizzard's XP bar"), it takes a reload.

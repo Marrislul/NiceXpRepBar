@@ -3,15 +3,13 @@
 -- An experience bar that also shows rested XP and the XP waiting in your
 -- quest log, with played time, session time, XP per hour and the time left
 -- to the next level. Below (or above) it, an optional bar for the reputation
--- you watch. The idea comes from the Luxthos Experience Bar WeakAura and
--- Easy Experience Bar; the code is written from scratch.
+-- you watch. The idea comes from the Experience Bar WeakAura by Luxthos and
+-- Daemoos; the code is written from scratch.
 --
 -- The reputation bar always shows the faction the game watches, so when
--- Auto Rep Bar switches the watched faction, this bar follows. Blizzard's own
--- bars are left alone (hiding the XP bar is Bye Bye XPBar's job). The only
--- exception is the "hide Blizzard's reputation bar" option, which hides the
--- bar container holding reputation, the same way Bye Bye XPBar hides the one
--- holding XP.
+-- Auto Rep Bar switches the watched faction, this bar follows. While this
+-- addon shows a bar, Blizzard's own XP or reputation bar is hidden (both
+-- options, on by default), the same way Bye Bye XPBar hides the XP bar.
 
 local Addon = LibStub("AceAddon-3.0"):NewAddon("NiceXpRepBar", "AceEvent-3.0")
 local AceConfig = LibStub("AceConfig-3.0")
@@ -72,6 +70,7 @@ local defaults = {
         repAbove = false,
         hideInCombat = false,
         hoverLines = false,  -- texts above and below the bars only on mouseover
+        hideBlizzardXP = true,
         hideBlizzardRep = true,
         resetOnReload = false,
 
@@ -690,26 +689,46 @@ local function Refresh()
 end
 
 ---------------------------------------------------------------------------
--- Hiding Blizzard's reputation bar while ours shows it
+-- Hiding Blizzard's XP and reputation bars while ours show them
 --
--- Forever has two status bar containers. Hiding the container that holds
--- reputation (instead of the whole bar manager) keeps the XP bar working
--- and never calls Blizzard's status bar code, which also lays out the
--- action bars and must not run from an addon. Blizzard only calls SetShown
--- when a container gets another bar, so a changed setting shows after a
--- /reload.
+-- Forever has two status bar containers, and which one holds XP or
+-- reputation depends on what is shown. Hiding a container (instead of the
+-- whole bar manager) keeps the other one working and never calls Blizzard's
+-- status bar code, which also lays out the action bars and must not run from
+-- an addon. Same approach as Bye Bye XPBar, so both can be installed.
+-- Blizzard only calls SetShown when a container gets another bar, so a
+-- changed setting shows after a /reload.
 ---------------------------------------------------------------------------
 
-local blizzardRepHiddenAtLoad
+local blizzardHiddenAtLoad = {}
 
-local function HideBlizzardRepBar()
+local function HideBlizzardBars()
     local manager = StatusTrackingBarManager
     if not (manager and manager.barContainers and StatusTrackingBarInfo) then return end
-    local REPUTATION = StatusTrackingBarInfo.BarsEnum.Reputation
+    local bars = StatusTrackingBarInfo.BarsEnum
+    local NONE, EXPERIENCE, REPUTATION = bars.None, bars.Experience, bars.Reputation
+
+    local function ShouldHide(barIndex)
+        if barIndex == EXPERIENCE then return db.hideBlizzardXP and ShowXP() end
+        if barIndex == REPUTATION then return db.hideBlizzardRep and ShowRep() end
+        return false
+    end
+
+    -- the manager's alpha while a wake-up fade runs (see below)
+    local savedAlpha
+    local wakeUps = 0
+    local function RestoreAlpha()
+        if savedAlpha then
+            manager:SetAlpha(savedAlpha)
+            savedAlpha = nil
+        end
+    end
+
     for _, container in ipairs(manager.barContainers) do
+        -- UpdateShownState calls SetShown right before Blizzard stacks the
+        -- bars, so a container hidden here leaves no gap. Edit Mode keeps it.
         hooksecurefunc(container, "SetShown", function(self)
-            if self.shownBarIndex == REPUTATION and not self.isInEditMode and self:IsShown()
-                and db.hideBlizzardRep and ShowRep() then
+            if not self.isInEditMode and self:IsShown() and ShouldHide(self.shownBarIndex) then
                 self:Hide()
             end
         end)
@@ -719,7 +738,39 @@ local function HideBlizzardRepBar()
                 self.FadeInAnimation:Stop()
             end
         end)
+        container.FadeOutAnimation:HookScript("OnFinished", RestoreAlpha)
     end
+
+    -- When a bar moves to the other container (e.g. you start watching a
+    -- reputation), Blizzard waits until the old container has faded out. A
+    -- hidden container can't fade, so nothing calls the manager again until
+    -- its next event and Blizzard's bars stay stuck. Then a hidden container
+    -- plays Blizzard's own fade-out while the manager is invisible; the fade's
+    -- finish handler is Blizzard code and calls the manager again, untainted.
+    hooksecurefunc(manager, "UpdateBarsShown", function(self)
+        if savedAlpha or not self:IsVisible() then return end
+        local stuck, sleeper = false, nil
+        for i, container in ipairs(self.barContainers) do
+            if container:IsShown() or container:IsAnimating() then return end
+            if container.shownBarIndex ~= (self.shownBarIndices[i] or NONE) then
+                stuck = true
+            end
+            local callbacks = container.animationFinishedCallbacks
+            if not sleeper and callbacks and callbacks[self] then sleeper = container end
+        end
+        if not (stuck and sleeper) then return end
+
+        savedAlpha = self:GetAlpha()
+        self:SetAlpha(0)
+        sleeper:Show()
+        sleeper.FadeOutAnimation:Restart()
+        -- in case the fade never finishes
+        wakeUps = wakeUps + 1
+        local wakeUp = wakeUps
+        C_Timer.After(2, function()
+            if wakeUp == wakeUps then RestoreAlpha() end
+        end)
+    end)
 end
 
 ---------------------------------------------------------------------------
@@ -790,13 +841,17 @@ local options = {
                 hideInCombat = Toggle(5, "Hide in combat", nil, "hideInCombat"),
                 hoverLines = Toggle(6, "Texts above and below only on mouseover",
                     "The texts inside the bars always stay.", "hoverLines"),
+                hideBlizzardXP = Toggle(6.8, "Hide Blizzard's XP bar",
+                    "Only while this addon shows its XP bar. Takes a reload.", "hideBlizzardXP"),
                 hideBlizzardRep = Toggle(7, "Hide Blizzard's reputation bar",
-                    "Only while this addon shows its reputation bar. Takes a reload. To hide Blizzard's XP bar, use Bye Bye XPBar.",
-                    "hideBlizzardRep"),
+                    "Only while this addon shows its reputation bar. Takes a reload.", "hideBlizzardRep"),
                 reload = {
                     type = "execute", order = 7.5, name = "Reload now",
-                    desc = "Blizzard's reputation bar changes after a reload.",
-                    hidden = function() return db.hideBlizzardRep == blizzardRepHiddenAtLoad end,
+                    desc = "Blizzard's bars change after a reload.",
+                    hidden = function()
+                        return db.hideBlizzardXP == blizzardHiddenAtLoad.xp
+                            and db.hideBlizzardRep == blizzardHiddenAtLoad.rep
+                    end,
                     func = function() ReloadUI() end,
                 },
                 resetOnReload = Toggle(8, "New session on /reload",
@@ -950,8 +1005,8 @@ function Addon:OnInitialize()
     AceConfigDialog:AddToBlizOptions("NiceXpRepBar", "Nice XP & Rep Bar")
     AceConfigDialog:SetDefaultSize("NiceXpRepBar", 640, 600)
 
-    blizzardRepHiddenAtLoad = db.hideBlizzardRep
-    HideBlizzardRepBar()
+    blizzardHiddenAtLoad.xp, blizzardHiddenAtLoad.rep = db.hideBlizzardXP, db.hideBlizzardRep
+    HideBlizzardBars()
     ApplyLook()
     PlaceRoot()
 end

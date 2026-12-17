@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: XP & Rep Bar
+## Notes: Experience bar with rested and quest XP, leveling time and XP per hour, plus a bar for your watched reputation.
+## Author: Marris
+## Version: @project-version@
+## IconTexture: Interface\AddOns\XpRepBar\Media\icon
+## SavedVariables: XpRepBarDB
+## OptionalDeps: Ace3, LibSharedMedia-3.0
+
+embeds.xml
+XpRepBar.lua

@@ -1,0 +1,3 @@
+0.0.1
+
+- First version: experience bar with rested, completed and unfinished quest XP, played time, session time, XP per hour and time to level, plus a bar for your watched reputation.

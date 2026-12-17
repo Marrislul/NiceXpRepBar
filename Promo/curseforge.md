@@ -1,0 +1,13 @@
+**XP & Rep Bar** is an experience bar with everything you want while leveling, plus a bar for the reputation you're watching.
+
+The XP bar shows your rested XP and the XP from quests you can turn in. Around it you see your level, time on this level, session time, XP per hour and how long until you level up. The reputation bar shows your standing, what you gained this session and how long until the next rank.
+
+It's inspired by the Experience Bar WeakAura by Luxthos and by Easy Experience Bar, but written from scratch.
+
+If you use Auto Rep Bar, the reputation bar follows it when it switches. Blizzard's own reputation bar is hidden while this one shows it. To hide Blizzard's XP bar, use Bye Bye XPBar.
+
+### Settings
+
+Right-click the bar (while it's unlocked) or type /xprep. Drag the bar with the left mouse button. You can choose which texts show, when each bar shows, and change the colors, size, font and texture.
+
+Found a bug? Leave a comment.

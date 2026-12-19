@@ -1,4 +1,3 @@
-0.0.2
+0.0.3
 
-NEW
-- Blizzard's XP bar is hidden while this addon shows its XP bar, so you don't need Bye Bye XPBar or another addon for that. You can turn it off in the General tab ("Hide Blizzard's XP bar"), it takes a reload.
+- After a /reload during a fight, the bar knows again that you are in combat.

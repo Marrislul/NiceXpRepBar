@@ -991,15 +991,6 @@ function Addon:OnInitialize()
     session = self.db.char.session
     if not session.start then StartSession() end -- set again at login
     session.rep = session.rep or {}
-    local function Reload()
-        db = self.db.profile
-        ApplyLook()
-        PlaceRoot()
-        Refresh()
-    end
-    self.db.RegisterCallback(self, "OnProfileChanged", Reload)
-    self.db.RegisterCallback(self, "OnProfileCopied", Reload)
-    self.db.RegisterCallback(self, "OnProfileReset", Reload)
 
     AceConfig:RegisterOptionsTable("NiceXpRepBar", options)
     AceConfigDialog:AddToBlizOptions("NiceXpRepBar", "Nice XP & Rep Bar")
@@ -1045,6 +1036,7 @@ function Addon:OnEnable()
 end
 
 function Addon:PLAYER_ENTERING_WORLD(_, isLogin, isReload)
+    inCombat = UnitAffectingCombat("player") -- a /reload during a fight doesn't fire PLAYER_REGEN_DISABLED
     if isLogin or (isReload and db.resetOnReload) or not session.start then
         StartSession()
     end
